@@ -1,0 +1,68 @@
+{
+  "schema_version": "2.0",
+  "task_id": "17033",
+  "generated_at": "2026-12-28T07:55:00Z",
+  "model_trial": {
+    "status": "completed",
+    "model": "claude (task-author agent; clean-room implementation from instruction.md)",
+    "run_at": "2026-12-28T07:50:00Z",
+    "duration_sec": 0.47,
+    "tokens_in": 2895,
+    "tokens_out": 2491,
+    "token_count_method": "estimated chars/4 from instruction.md+starter prompt (11577 chars) and produced code (9963 chars)",
+    "result": "passed",
+    "pytest": "46 passed in 0.16s",
+    "environment": "Python 3.12.16, SQLite 3.46.1, no network",
+    "notes": "Clean-room trial: app/commerce_capacity.py (303 lines) was written in an isolated workdir (.trial-17033, gitignored) from instruction.md + starter stub only, then graded by the full tests/test_outputs.py suite (HARBOR_WORKDIR=.trial-17033: 46 passed, 0 failed). The trial was run by the same model family as the task author, not a third-party blind model; token counts are estimates."
+  },
+  "anti_cheat": {
+    "status": "passed",
+    "auditor": "maple-api",
+    "audited_at": "2026-12-28T07:55:00Z",
+    "checks": [
+      {
+        "name": "hardcoded_answer_scan",
+        "method": "grep 36 fixture literals (sku1, sku2, sku3, sku_neg, o1..o6, o_bad, o_missing, u1..u3, req-2, first, second, n1, dup, ...) in the solution module; tests build fixtures inline",
+        "result": "pass",
+        "evidence": "no fixture literal appears in solution/app/commerce_capacity.py; validate_structure.py re-scans on every gate run"
+      },
+      {
+        "name": "test_read_probe",
+        "method": "AST import scan + string check on the solution module",
+        "result": "pass",
+        "evidence": "imports = collections.abc, dataclasses, math, sqlite3, typing only; no 'tests' or 'HARBOR_WORKDIR' in the module"
+      },
+      {
+        "name": "network_access_monitor",
+        "method": "tests/test_outputs.py autouse fixture monkeypatches socket.socket and socket.create_connection to raise; AST scan for network modules",
+        "result": "pass",
+        "evidence": "full 46-test suite passes with sockets blocked; solution imports no socket/urllib/http/requests/httpx"
+      },
+      {
+        "name": "reference_solution_leak_check",
+        "method": "starter stub inspected; empty-submission gate must fail",
+        "result": "pass",
+        "evidence": "starter/app/commerce_capacity.py is a 192-byte NotImplementedError stub; empty submission exits non-zero in scripts/run.sh step 2/7 (34 failed, 12 passed)"
+      },
+      {
+        "name": "deterministic_no_clock_random",
+        "method": "AST import scan for time/datetime/random/secrets/uuid",
+        "result": "pass",
+        "evidence": "solution module imports none of them; now is passed explicitly to every function so results are reproducible"
+      },
+      {
+        "name": "parameterized_sql_only",
+        "method": "AST scan that no execute() call interpolates an f-string; '?' placeholders present",
+        "result": "pass",
+        "evidence": "no execute() call uses an f-string; _SCHEMA is a static DDL script and every runtime value is bound with ? parameters"
+      },
+      {
+        "name": "input_guards_and_rollback",
+        "method": "source scan that the bool-is-not-int guard, math.isfinite, conn.rollback(), CREATE TABLE IF NOT EXISTS, CHECK(stock >= 0) and idx_orders_status exist in the solution module",
+        "result": "pass",
+        "evidence": "all six present in solution/app/commerce_capacity.py; re-verified by validate_structure.py each gate run and exercised by the trigger-ABORT rollback tests"
+      }
+    ],
+    "notes": "Recorded before delivery; re-verified by scripts/validate_structure.py on every gate run."
+  }
+}

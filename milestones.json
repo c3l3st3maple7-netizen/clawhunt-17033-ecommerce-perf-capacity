@@ -1,0 +1,111 @@
+{
+  "task_id": "17033",
+  "title": "电商大促下单容量工程：库存乐观锁防超卖、用户滑窗限购、占位过期回收与过载降级",
+  "estimate_hours": 18,
+  "milestones": [
+    {
+      "id": "M1",
+      "name": "环境与表结构骨架",
+      "depends_on": [],
+      "checkpoint": "Python ≥ 3.12、SQLite ≥ 3.35、任务包文件齐全；task.yaml / instruction.md / validate_structure.py 通过；init_db 幂等建 skus / orders / idx_orders_status 且列序一致",
+      "check": "python3 environment/check_env.py && python3 scripts/validate_structure.py",
+      "est_minutes": 90
+    },
+    {
+      "id": "M2",
+      "name": "乐观锁库存扣减防超卖",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "CAS 重试最多 50 次（第 50 次成功允许、50 次冲突 CASExhausted）；版本条件被判陈旧即重试；库存不足 OutOfStock、重复单 DuplicateOrder、未知 SKU UnknownSku；并发 8 线程不超卖；插入失败回滚库存；bool/NaN/Inf/空串校验",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'reserve or oversell or cas' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M3",
+      "name": "支付与过期占位回收",
+      "depends_on": [
+        "M2"
+      ],
+      "checkpoint": "now >= expires_at（含等号）OrderExpired 且保持 RESERVED；非 RESERVED 先抛 InvalidTransition；release_expired 按 order_id 升序、expect expires_at <= now 含等号、逐单 version+1、幂等、PAID 不回收、中途异常整体回滚",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'pay or expire or release' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M4",
+      "name": "用户滑窗限购",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "窗口内第 limit+1 次拒绝并给 retry_after_ms（ceil(round(ms,6)) 且 ≥1、取 min(entries)）；放行时刻 t 在 now = t + window_sec 离开窗口；被拒调用不延长窗口；滚动恢复；用户隔离；limit/window 校验",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'limiter or rate' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M5",
+      "name": "并发估算与过载降级",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "required_concurrency 公式 ceil(round(raw,9)) 且最少 1、rps=0 → 1、headroom ∈ (0,1] 与 NaN/Inf/bool 校验；shed_load 优先级降序 seq 升序稳定排序、未超载保持输入顺序、超载后 accepted/dropped 各自按排名顺序、capacity 与请求字段校验",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'concurrency or shed or priority' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M6",
+      "name": "判分测试、变异、审计与文档",
+      "depends_on": [
+        "M3",
+        "M4",
+        "M5"
+      ],
+      "checkpoint": "空提交失败、参考解全量通过、≥18 个语义变异体全部被杀（kill_rate 1.0）、ruff/mypy 0、模型试做 completed/passed、反作弊审计 7 项 pass、里程碑遥测 6/6",
+      "check": "sh scripts/run.sh",
+      "est_minutes": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "M1",
+      "to": "M2"
+    },
+    {
+      "from": "M2",
+      "to": "M3"
+    },
+    {
+      "from": "M1",
+      "to": "M4"
+    },
+    {
+      "from": "M1",
+      "to": "M5"
+    },
+    {
+      "from": "M3",
+      "to": "M6"
+    },
+    {
+      "from": "M4",
+      "to": "M6"
+    },
+    {
+      "from": "M5",
+      "to": "M6"
+    }
+  ],
+  "telemetry": {
+    "fields": [
+      "milestone_id",
+      "timestamp",
+      "started_at",
+      "finished_at",
+      "wait_ms",
+      "tokens_in",
+      "tokens_out",
+      "agent_turns"
+    ],
+    "log_path": "docs/run-telemetry.jsonl",
+    "note": "每个里程碑记录开始/结束时间戳、等待时长(wait_ms)与 token 用量；缺失任一字段检查点判失败。run_milestones.py 以确定性 shell/pytest 回放，token 与 turn 为 0，wait_ms 为 0，duration_ms 为实测耗时。"
+  }
+}

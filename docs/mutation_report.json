@@ -1,0 +1,595 @@
+{
+  "task_id": "17033",
+  "generated_at": "2026-12-28T07:10:07Z",
+  "python": "3.12.16",
+  "mutants": 50,
+  "killed": 50,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "label": "max_cas_retries_49",
+      "module": "app/commerce_capacity.py",
+      "description": "MAX_CAS_RETRIES is 49 instead of 50",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_public_constants_exceptions_and_order_dataclass",
+        "tests/test_outputs.py::test_reserve_cas_exhausted_after_max_retries"
+      ]
+    },
+    {
+      "label": "cas_loop_off_by_one",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve retries MAX_CAS_RETRIES - 1 times instead of MAX_CAS_RETRIES",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_cas_exhausted_after_max_retries"
+      ]
+    },
+    {
+      "label": "cas_version_increment_removed",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve deducts stock but leaves skus.version unchanged",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_init_db_idempotent_preserves_data",
+        "tests/test_outputs.py::test_pay_expired_boundary_and_remains_reserved",
+        "tests/test_outputs.py::test_pay_success_and_status_transition",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent"
+      ]
+    },
+    {
+      "label": "cas_version_condition_weakened",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve CAS compares version >= ? instead of version = ? (accepts a stale version)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_cas_version_guard_retries_on_concurrent_bump"
+      ]
+    },
+    {
+      "label": "cas_stock_guard_removed",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve skips the explicit stock < qty check (OutOfStock becomes CASExhausted)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_release_expired_releases_stock_for_resale",
+        "tests/test_outputs.py::test_reserve_concurrent_no_oversell",
+        "tests/test_outputs.py::test_reserve_exact_stock_boundary_and_out_of_stock",
+        "tests/test_outputs.py::test_reserve_multiple_skus_isolated"
+      ]
+    },
+    {
+      "label": "reserve_adds_instead_of_deducting",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve adds qty to stock instead of subtracting it",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_init_db_idempotent_preserves_data",
+        "tests/test_outputs.py::test_pay_expired_boundary_and_remains_reserved",
+        "tests/test_outputs.py::test_pay_success_and_status_transition",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent"
+      ]
+    },
+    {
+      "label": "reserve_inserts_paid_status",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve inserts the order with status PAID instead of RESERVED",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_init_db_idempotent_preserves_data",
+        "tests/test_outputs.py::test_pay_expired_boundary_and_remains_reserved",
+        "tests/test_outputs.py::test_pay_success_and_status_transition",
+        "tests/test_outputs.py::test_pay_unknown_order_and_validation",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids"
+      ]
+    },
+    {
+      "label": "reserve_expires_at_equals_now",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve stores expires_at = now (ignores hold_sec)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_pay_success_and_status_transition",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent",
+        "tests/test_outputs.py::test_reserve_cas_retry_succeeds_after_conflicts",
+        "tests/test_outputs.py::test_reserve_deducts_stock_versions_and_returns_order"
+      ]
+    },
+    {
+      "label": "reserve_duplicate_order_not_checked",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve skips the up-front DuplicateOrder check (precedence over UnknownSku/OutOfStock is lost)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_unknown_sku_and_duplicate_order_precedence"
+      ]
+    },
+    {
+      "label": "reserve_unknown_sku_not_checked",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve no longer raises UnknownSku for a missing SKU",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_unknown_sku_and_duplicate_order_precedence"
+      ]
+    },
+    {
+      "label": "reserve_qty_zero_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve accepts qty = 0 instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_unknown_sku_and_duplicate_order_precedence",
+        "tests/test_outputs.py::test_reserve_validation_types_and_edges"
+      ]
+    },
+    {
+      "label": "reserve_hold_sec_zero_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve accepts hold_sec = 0 instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_validation_types_and_edges"
+      ]
+    },
+    {
+      "label": "reserve_insufficient_stock_overdraw",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve checks stock < qty - 1 so the last unit can be requested twice",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_release_expired_releases_stock_for_resale",
+        "tests/test_outputs.py::test_reserve_exact_stock_boundary_and_out_of_stock",
+        "tests/test_outputs.py::test_reserve_multiple_skus_isolated"
+      ]
+    },
+    {
+      "label": "reserve_no_rollback_on_insert_error",
+      "module": "app/commerce_capacity.py",
+      "description": "reserve leaves the stock deduction uncommitted/unrolled-back when the order insert fails",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reserve_rolls_back_stock_on_insert_failure"
+      ]
+    },
+    {
+      "label": "bool_accepted_as_int",
+      "module": "app/commerce_capacity.py",
+      "description": "_require_int accepts bool True/False as an integer (isinstance(True, int) without bool guard)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_add_sku_validation_and_duplicate",
+        "tests/test_outputs.py::test_rate_limiter_validation",
+        "tests/test_outputs.py::test_reserve_validation_types_and_edges",
+        "tests/test_outputs.py::test_shed_load_validation"
+      ]
+    },
+    {
+      "label": "nan_accepted_as_number",
+      "module": "app/commerce_capacity.py",
+      "description": "_require_number skips the math.isfinite check and accepts NaN/Inf",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_pay_unknown_order_and_validation",
+        "tests/test_outputs.py::test_rate_limiter_validation",
+        "tests/test_outputs.py::test_release_expired_validation_and_rollback",
+        "tests/test_outputs.py::test_required_concurrency_validation",
+        "tests/test_outputs.py::test_reserve_validation_types_and_edges"
+      ]
+    },
+    {
+      "label": "empty_whitespace_id_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "_require_id only rejects empty string, not whitespace-only ids",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_add_sku_validation_and_duplicate",
+        "tests/test_outputs.py::test_pay_unknown_order_and_validation",
+        "tests/test_outputs.py::test_rate_limiter_validation",
+        "tests/test_outputs.py::test_reserve_validation_types_and_edges",
+        "tests/test_outputs.py::test_shed_load_validation"
+      ]
+    },
+    {
+      "label": "add_sku_negative_stock_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "add_sku accepts stock = -1 (leaks sqlite IntegrityError instead of ValueError)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_add_sku_validation_and_duplicate"
+      ]
+    },
+    {
+      "label": "add_sku_duplicate_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "add_sku skips the duplicate-SKU ValueError check (leaks sqlite IntegrityError)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_add_sku_validation_and_duplicate"
+      ]
+    },
+    {
+      "label": "get_order_unknown_not_checked",
+      "module": "app/commerce_capacity.py",
+      "description": "get_order no longer raises UnknownOrder for a missing order",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_pay_unknown_order_and_validation",
+        "tests/test_outputs.py::test_reserve_exact_stock_boundary_and_out_of_stock"
+      ]
+    },
+    {
+      "label": "pay_boundary_strict",
+      "module": "app/commerce_capacity.py",
+      "description": "pay allows now == expires_at (uses > instead of >= boundary)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_pay_expired_boundary_and_remains_reserved"
+      ]
+    },
+    {
+      "label": "pay_non_reserved_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "pay skips the RESERVED status check (expired/paid orders report OrderExpired instead of InvalidTransition)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_pay_expired_boundary_and_remains_reserved"
+      ]
+    },
+    {
+      "label": "release_boundary_strict",
+      "module": "app/commerce_capacity.py",
+      "description": "release_expired uses expires_at < now instead of <= (exact boundary not released)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_pay_expired_boundary_and_remains_reserved",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent",
+        "tests/test_outputs.py::test_release_expired_releases_stock_for_resale",
+        "tests/test_outputs.py::test_release_expired_validation_and_rollback"
+      ]
+    },
+    {
+      "label": "release_order_desc",
+      "module": "app/commerce_capacity.py",
+      "description": "release_expired returns expired orders in descending order_id order",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_validation_and_rollback"
+      ]
+    },
+    {
+      "label": "pay_only_updates_paid",
+      "module": "app/commerce_capacity.py",
+      "description": "pay UPDATE filters status = 'PAID' so a RESERVED order is never transitioned to PAID",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_pay_success_and_status_transition",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent"
+      ]
+    },
+    {
+      "label": "release_no_stock_restore",
+      "module": "app/commerce_capacity.py",
+      "description": "release_expired marks orders EXPIRED but restores 0 units to stock",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent",
+        "tests/test_outputs.py::test_release_expired_releases_stock_for_resale",
+        "tests/test_outputs.py::test_release_expired_validation_and_rollback",
+        "tests/test_outputs.py::test_reserve_unknown_sku_and_duplicate_order_precedence"
+      ]
+    },
+    {
+      "label": "release_no_version_bump",
+      "module": "app/commerce_capacity.py",
+      "description": "release_expired restores stock but does not bump skus.version",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_release_expired_boundary_and_sorted_ids",
+        "tests/test_outputs.py::test_release_expired_ignores_paid_and_future_and_idempotent",
+        "tests/test_outputs.py::test_release_expired_releases_stock_for_resale",
+        "tests/test_outputs.py::test_release_expired_validation_and_rollback",
+        "tests/test_outputs.py::test_reserve_unknown_sku_and_duplicate_order_precedence"
+      ]
+    },
+    {
+      "label": "release_no_rollback_on_midway_error",
+      "module": "app/commerce_capacity.py",
+      "description": "release_expired re-raises midway without rolling back already expired orders and stock",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_release_expired_validation_and_rollback"
+      ]
+    },
+    {
+      "label": "limiter_window_boundary_inclusive",
+      "module": "app/commerce_capacity.py",
+      "description": "rate limiter keeps admissions at t == now - window (t >= cutoff instead of t > cutoff)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_rate_limiter_isolation_and_duplicates",
+        "tests/test_outputs.py::test_rate_limiter_rejected_does_not_extend_window",
+        "tests/test_outputs.py::test_rate_limiter_retry_uses_earliest_admission",
+        "tests/test_outputs.py::test_rate_limiter_validation",
+        "tests/test_outputs.py::test_rate_limiter_window_retry_and_rolling"
+      ]
+    },
+    {
+      "label": "limiter_no_pruning",
+      "module": "app/commerce_capacity.py",
+      "description": "rate limiter never drops stale admissions (window never rolls)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_rate_limiter_isolation_and_duplicates",
+        "tests/test_outputs.py::test_rate_limiter_rejected_does_not_extend_window",
+        "tests/test_outputs.py::test_rate_limiter_retry_uses_earliest_admission",
+        "tests/test_outputs.py::test_rate_limiter_validation",
+        "tests/test_outputs.py::test_rate_limiter_window_retry_and_rolling"
+      ]
+    },
+    {
+      "label": "limiter_oldest_first_entry",
+      "module": "app/commerce_capacity.py",
+      "description": "retry_after_ms uses entries[0] instead of min(entries) for the earliest admission",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_rate_limiter_retry_uses_earliest_admission"
+      ]
+    },
+    {
+      "label": "limiter_retry_no_rounding",
+      "module": "app/commerce_capacity.py",
+      "description": "retry_after_ms skips the 6-decimal rounding before ceil (floating point drift adds 1 ms)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_rate_limiter_rejected_does_not_extend_window",
+        "tests/test_outputs.py::test_rate_limiter_retry_uses_earliest_admission",
+        "tests/test_outputs.py::test_rate_limiter_window_retry_and_rolling"
+      ]
+    },
+    {
+      "label": "limiter_retry_floor",
+      "module": "app/commerce_capacity.py",
+      "description": "retry_after_ms uses floor instead of ceil",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_rate_limiter_isolation_and_duplicates"
+      ]
+    },
+    {
+      "label": "limiter_rejected_recorded",
+      "module": "app/commerce_capacity.py",
+      "description": "a rejected allow() call records its timestamp, extending the window",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_rate_limiter_rejected_does_not_extend_window",
+        "tests/test_outputs.py::test_rate_limiter_retry_uses_earliest_admission",
+        "tests/test_outputs.py::test_rate_limiter_validation",
+        "tests/test_outputs.py::test_rate_limiter_window_retry_and_rolling"
+      ]
+    },
+    {
+      "label": "limiter_limit_zero_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "UserRateLimiter accepts limit = 0 instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_rate_limiter_validation"
+      ]
+    },
+    {
+      "label": "limiter_window_zero_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "UserRateLimiter accepts window_sec = 0 instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_rate_limiter_validation"
+      ]
+    },
+    {
+      "label": "concurrency_no_rounding",
+      "module": "app/commerce_capacity.py",
+      "description": "required_concurrency skips round(raw, 9) before ceil (21 rps @100ms gives 4 instead of 3)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_required_concurrency_boundaries_and_min_one",
+        "tests/test_outputs.py::test_required_concurrency_formula_and_rounding"
+      ]
+    },
+    {
+      "label": "concurrency_headroom_multiplied",
+      "module": "app/commerce_capacity.py",
+      "description": "required_concurrency multiplies by headroom instead of dividing",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_required_concurrency_boundaries_and_min_one",
+        "tests/test_outputs.py::test_required_concurrency_formula_and_rounding"
+      ]
+    },
+    {
+      "label": "concurrency_headroom_one_rejected",
+      "module": "app/commerce_capacity.py",
+      "description": "required_concurrency rejects headroom = 1.0",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_required_concurrency_boundaries_and_min_one",
+        "tests/test_outputs.py::test_required_concurrency_formula_and_rounding"
+      ]
+    },
+    {
+      "label": "concurrency_zero_rps_returns_zero",
+      "module": "app/commerce_capacity.py",
+      "description": "required_concurrency returns 0 instead of 1 when target_rps is 0",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_required_concurrency_boundaries_and_min_one"
+      ]
+    },
+    {
+      "label": "concurrency_negative_rps_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "required_concurrency accepts negative target_rps instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_required_concurrency_validation"
+      ]
+    },
+    {
+      "label": "concurrency_zero_latency_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "required_concurrency accepts avg_latency_ms = 0 instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_required_concurrency_validation"
+      ]
+    },
+    {
+      "label": "shed_priority_ascending",
+      "module": "app/commerce_capacity.py",
+      "description": "shed_load keeps the lowest priority instead of the highest",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_shed_load_priority_ranking_and_dropped_order",
+        "tests/test_outputs.py::test_shed_load_tie_stability_and_negative_values"
+      ]
+    },
+    {
+      "label": "shed_seq_descending",
+      "module": "app/commerce_capacity.py",
+      "description": "shed_load breaks priority ties by seq descending instead of ascending",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_shed_load_priority_ranking_and_dropped_order",
+        "tests/test_outputs.py::test_shed_load_tie_stability_and_negative_values"
+      ]
+    },
+    {
+      "label": "shed_all_accepted_ranked",
+      "module": "app/commerce_capacity.py",
+      "description": "shed_load reorders requests by priority even when len(requests) <= capacity",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_shed_load_all_accepted_keeps_input_order_and_edges"
+      ]
+    },
+    {
+      "label": "shed_dropped_input_order",
+      "module": "app/commerce_capacity.py",
+      "description": "shed_load returns dropped ids in input order instead of ranked order",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_shed_load_priority_ranking_and_dropped_order"
+      ]
+    },
+    {
+      "label": "shed_capacity_off_by_one",
+      "module": "app/commerce_capacity.py",
+      "description": "shed_load accepts capacity - 1 requests instead of capacity",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_flash_sale_lifecycle_end_to_end",
+        "tests/test_outputs.py::test_shed_load_priority_ranking_and_dropped_order",
+        "tests/test_outputs.py::test_shed_load_tie_stability_and_negative_values"
+      ]
+    },
+    {
+      "label": "shed_capacity_zero_allowed",
+      "module": "app/commerce_capacity.py",
+      "description": "shed_load accepts capacity = 0 instead of raising ValueError",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_shed_load_validation"
+      ]
+    },
+    {
+      "label": "order_not_frozen",
+      "module": "app/commerce_capacity.py",
+      "description": "Order dataclass is mutable (missing frozen=True)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_public_constants_exceptions_and_order_dataclass"
+      ]
+    },
+    {
+      "label": "init_db_non_idempotent",
+      "module": "app/commerce_capacity.py",
+      "description": "init_db uses CREATE TABLE without IF NOT EXISTS (second call fails)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_init_db_idempotent_preserves_data"
+      ]
+    }
+  ]
+}
